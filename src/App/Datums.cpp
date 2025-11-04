@@ -350,6 +350,21 @@ void LocalCoordinateSystem::migrateOriginPoint()
         features.push_back(origin);
         OriginFeatures.setValues(features);
     }
+    
+    const auto& setupData = getSetupData();
+    for (auto* obj : features) {
+        auto* feature = dynamic_cast <App::DatumElement*> (obj);
+        if (!feature) { continue; }
+        for (auto data : setupData) {
+            // ensure the rotation is correct for the role
+            if (std::strcmp(feature->Role.getValue(), data.role) == 0) {
+                if (!feature->Placement.getValue().getRotation().isSame(data.rot)) {
+                    feature->Placement.setValue(Base::Placement(Base::Vector3d(), data.rot));
+                }
+            }
+        }
+    }
+    Base::Console().log("Migrated origin point\n");
 }
 
 // ----------------------------------------------------------------------------
